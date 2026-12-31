@@ -1,0 +1,58 @@
+-- Author: Rahul-Binu
+-- Additive migration; never edit after it has been applied.
+
+CREATE TABLE iam.iam_realm (
+    id uuid PRIMARY KEY,
+    created_at timestamptz NOT NULL,
+    updated_at timestamptz NOT NULL,
+    created_by varchar(160) NOT NULL,
+    updated_by varchar(160) NOT NULL,
+    version bigint NOT NULL DEFAULT 0,
+    realm_key varchar(80) NOT NULL,
+    display_name varchar(160) NOT NULL,
+    description text,
+    enabled boolean NOT NULL,
+    platform_realm boolean NOT NULL,
+    authorization_version bigint NOT NULL,
+    email_unique boolean NOT NULL,
+    password_minimum_length integer NOT NULL,
+    password_maximum_length integer NOT NULL,
+    password_history_size integer NOT NULL,
+    maximum_failed_attempts integer NOT NULL,
+    lockout_seconds integer NOT NULL,
+    mfa_required boolean NOT NULL,
+    maximum_concurrent_sessions integer NOT NULL,
+    access_token_seconds integer NOT NULL,
+    refresh_token_seconds integer NOT NULL,
+    maximum_grant_seconds integer NOT NULL,
+    UNIQUE (realm_key)
+);
+
+CREATE TABLE iam.iam_user (
+    id uuid PRIMARY KEY,
+    created_at timestamptz NOT NULL,
+    updated_at timestamptz NOT NULL,
+    created_by varchar(160) NOT NULL,
+    updated_by varchar(160) NOT NULL,
+    version bigint NOT NULL DEFAULT 0,
+    realm_id uuid NOT NULL,
+    username varchar(160) NOT NULL,
+    first_name varchar(160),
+    last_name varchar(160),
+    email varchar(320),
+    email_key varchar(320),
+    phone_number varchar(40),
+    enabled boolean NOT NULL,
+    email_verified boolean NOT NULL,
+    account_locked boolean NOT NULL,
+    locked_until timestamptz,
+    failed_login_attempts integer NOT NULL,
+    password_change_required boolean NOT NULL,
+    last_login_at timestamptz,
+    deactivated_at timestamptz,
+    platform_administrator boolean NOT NULL,
+    UNIQUE (realm_id, id),
+    FOREIGN KEY (realm_id) REFERENCES iam.iam_realm(id),
+    UNIQUE (realm_id, username),
+    UNIQUE (realm_id, email_key)
+);
